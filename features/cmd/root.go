@@ -1,7 +1,3 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
-*/
 package cmd
 
 import (
@@ -34,6 +30,10 @@ func Execute() {
 	if err != nil {
 		os.Exit(1)
 	}
+}
+
+func AddCommand(cmd *cobra.Command) {
+	rootCmd.AddCommand(cmd);
 }
 
 func init() {
