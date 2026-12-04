@@ -1,0 +1,28 @@
+package tenant
+
+import (
+	"fmt"
+
+	"github.com/eirhor/gcc-cli/features/config"
+	"github.com/spf13/cobra"
+)
+
+var listCmd = &cobra.Command{
+    Use: "list",
+    Short: "List all tenants",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		cfg, err := config.Get()
+		if err != nil { return err }
+
+
+		for name := range cfg.Tenants {
+			fmt.Println(name)
+		}
+
+		return nil
+    },
+}
+
+func init() {
+	Cmd.AddCommand(listCmd)
+}
