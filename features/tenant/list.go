@@ -2,6 +2,8 @@ package tenant
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 
 	"github.com/eirhor/gcc-cli/features/config"
 	"github.com/spf13/cobra"
@@ -15,7 +17,7 @@ var listCmd = &cobra.Command{
 		if err != nil { return err }
 
 
-		for name := range cfg.Tenants {
+		for name := range slices.Sorted(maps.Keys(cfg.Tenants)) {
 			fmt.Println(name)
 		}
 
