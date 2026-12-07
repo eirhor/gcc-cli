@@ -13,7 +13,6 @@ import (
 var listCmd = &cobra.Command{
     Use: "list",
     Short: "List all environments for tenant",
-	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := config.Get()
 		if err != nil { return err }
@@ -22,7 +21,7 @@ var listCmd = &cobra.Command{
 		if !ok { return errors.New("Tenant doesn't exist") }
 		if len(tenant.Environments) == 0 { return errors.New("No environments exist in tenant config")}
 
-		for name := range slices.Sorted(maps.Keys(tenant.Environments)) {
+		for _, name := range slices.Sorted(maps.Keys(tenant.Environments)) {
 			fmt.Println(name)
 		}
 

@@ -47,7 +47,7 @@ var addCmd = &cobra.Command{
 
 		reader := bufio.NewReader(os.Stdin)
 
-		fmt.Println("Enter base url for environment, example: https://api.<tenant>-test.getadigital.cloud")
+		fmt.Println("Enter base url for environment, example: https://api.test.tenant.com")
 		fmt.Print("Base URL: ")
 		input, err := reader.ReadString('\n')
 		if err != nil { return err }

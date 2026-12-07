@@ -17,7 +17,7 @@ var listCmd = &cobra.Command{
 		if err != nil { return err }
 
 
-		for name := range slices.Sorted(maps.Keys(cfg.Tenants)) {
+		for _, name := range slices.Sorted(maps.Keys(cfg.Tenants)) {
 			fmt.Println(name)
 		}
 
