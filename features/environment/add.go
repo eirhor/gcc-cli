@@ -4,10 +4,13 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 
+	clientsIdentity "github.com/eirhor/gcc-cli/features/clients/identity"
 	"github.com/eirhor/gcc-cli/features/config"
 	"github.com/eirhor/gcc-cli/features/secret"
 	"github.com/spf13/cobra"
@@ -78,7 +81,26 @@ var addCmd = &cobra.Command{
 		encPassword, err := secret.Encrypt(password, tenantName + "/" + name)
 		if err != nil { return err }
 
-		// TODO: do a real sign in to verify that the credentials and base URL are correct
+		c, err := clientsIdentity.NewClientWithResponses(baseUrl + "/identity")
+		if err != nil { return err }
+
+		resp, err := c.UsersAdminSignInWithResponse(cmd.Context(), nil, clientsIdentity.SignInRequest{
+			UserName: &userName,
+			Password: &password,
+		});
+		if err != nil { return err }
+		if resp.StatusCode() >= 300 {
+			if resp.JSON400 != nil && resp.JSON400.Errors != nil {
+				keys := slices.Sorted(maps.Keys(*resp.JSON400.Errors))
+				return errors.New(strings.Join(keys, ", "))
+			}
+
+			if (resp.JSON401 != nil) {
+				return errors.New(*resp.JSON401.Detail)
+			}
+
+			return errors.New("An unknown error occured, status: " + resp.Status())
+		}
 
 		tenant.Environments[name] = config.Environment{
 			BaseUrl: cleanedBaseUrl,
