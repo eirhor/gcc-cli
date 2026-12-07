@@ -54,6 +54,5 @@ func RemoveCachedToken(tenant string, env string) error {
 	cacheFilePath, err := getTokenCacheFilePath(tenant, env)
 	if err != nil { return err }
 
-	if err := os.Remove(cacheFilePath); err != nil && !errors.Is(err, os.ErrNotExist) { return err }
-	return nil
+	return os.RemoveAll(cacheFilePath);
 }

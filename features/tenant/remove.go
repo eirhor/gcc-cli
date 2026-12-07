@@ -3,6 +3,7 @@ package tenant
 import (
 	"errors"
 
+	"github.com/eirhor/gcc-cli/features/auth"
 	"github.com/eirhor/gcc-cli/features/config"
 	"github.com/spf13/cobra"
 )
@@ -17,7 +18,14 @@ var removeCmd = &cobra.Command{
 		cfg, err := config.Get()
 		if err != nil { return err }
 
-		if _, ok := cfg.Tenants[name]; !ok { return errors.New("Tenant doesn't exists") }
+		tenant, ok := cfg.Tenants[name]
+
+		if !ok { return errors.New("Tenant doesn't exists") }
+
+		for env := range tenant.Environments {
+			err := auth.RemoveCachedToken(name, env)
+			if err != nil { return err }
+		}
 
 		delete(cfg.Tenants, name)
 

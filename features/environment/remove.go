@@ -3,6 +3,7 @@ package environment
 import (
 	"errors"
 
+	"github.com/eirhor/gcc-cli/features/auth"
 	"github.com/eirhor/gcc-cli/features/config"
 	"github.com/spf13/cobra"
 )
@@ -22,6 +23,7 @@ var removeCmd = &cobra.Command{
 		if !ok { return errors.New("Tenant doesn't exists") }
 		if tenant.Environments == nil { return errors.New("Tenant has no environments configured") }
 		if _, ok := tenant.Environments[name]; !ok { return errors.New("Environment does not exist") }
+		if err := auth.RemoveCachedToken(tenantName, name); err != nil { return err }
 
 		delete(tenant.Environments, name)
 
