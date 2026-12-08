@@ -2,7 +2,6 @@ package clientsLocalization
 
 import (
 	"context"
-	"errors"
 	"net/http"
 
 	"github.com/eirhor/gcc-cli/features/auth"
