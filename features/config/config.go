@@ -60,3 +60,22 @@ func Remove() error {
 
 	return os.Remove(configPath)
 }
+
+func GetEnvConfig(tenantName string, envName string) (Environment, error) {
+	cfg, err := Get()
+	if err != nil {
+		return Environment{}, err
+	}
+
+	tenant, ok := cfg.Tenants[tenantName]
+	if !ok {
+		return Environment{}, errors.New("Missing config for tenant")
+	}
+
+	env, ok := tenant.Environments[envName]
+	if !ok {
+		return Environment{}, errors.New("Missing config for environment on tenant")
+	}
+
+	return env, nil
+}

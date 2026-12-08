@@ -10,8 +10,21 @@ import (
 	"time"
 
 	clientsIdentity "github.com/eirhor/gcc-cli/features/clients/identity"
+	"github.com/eirhor/gcc-cli/features/config"
 	"github.com/eirhor/gcc-cli/features/secret"
 )
+
+func LoginFromConfig(ctx context.Context, tenantName string, envName string) (string, error) {
+	env, err := config.GetEnvConfig(tenantName, envName)
+	if err != nil {
+		return "", err
+	}
+
+	password, err := secret.Decrypt(env.Password, tenantName + "/" + envName)
+	if err != nil { return "", err }
+
+	return Login(ctx, tenantName, envName, env.BaseUrl, env.UserName, password)
+}
 
 func Login(ctx context.Context, tenant string, env string, baseUrl string, userName string, password string) (string, error) {
 	cachedToken, err := GetCachedToken(tenant, env)
