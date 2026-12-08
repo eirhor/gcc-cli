@@ -1,4 +1,4 @@
-package localization
+package culture
 
 import (
 	"errors"
@@ -12,9 +12,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var listCulturesCmd = &cobra.Command{
-    Use: "list-cultures",
-    Short: "List all environments for tenant",
+var listCmd = &cobra.Command{
+    Use: "list",
+    Short: "List all cultures for tenant",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		c, err := clientsLocalization.GetAuthenticatedClient(cmd.Context(), tenantName, envName)
 		if err != nil {
@@ -71,11 +71,11 @@ var listCulturesCmd = &cobra.Command{
 }
 
 func init() {
-	listCulturesCmd.Flags().StringVarP(&tenantName, "tenant", "t", "", "Tenant name")
-	listCulturesCmd.MarkFlagRequired("tenant")
+	listCmd.Flags().StringVarP(&tenantName, "tenant", "t", "", "Tenant name")
+	listCmd.MarkFlagRequired("tenant")
 
-	listCulturesCmd.Flags().StringVarP(&envName, "environment", "e", "", "Environment name")
-	listCulturesCmd.MarkFlagRequired("environment")
+	listCmd.Flags().StringVarP(&envName, "environment", "e", "", "Environment name")
+	listCmd.MarkFlagRequired("environment")
 
-	Cmd.AddCommand(listCulturesCmd)
+	Cmd.AddCommand(listCmd)
 }
