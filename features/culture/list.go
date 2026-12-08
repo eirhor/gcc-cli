@@ -2,19 +2,18 @@ package culture
 
 import (
 	"errors"
-	"fmt"
 	"maps"
 	"slices"
 	"strings"
-	"unicode/utf8"
 
 	clientsLocalization "github.com/eirhor/gcc-cli/features/clients/localization"
+	"github.com/eirhor/gcc-cli/features/table"
 	"github.com/spf13/cobra"
 )
 
 var listCmd = &cobra.Command{
-    Use: "list",
-    Short: "List all cultures for tenant",
+	Use:   "list",
+	Short: "List all cultures for tenant",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		c, err := clientsLocalization.GetAuthenticatedClient(cmd.Context(), tenantName, envName)
 		if err != nil {
@@ -22,7 +21,7 @@ var listCmd = &cobra.Command{
 		}
 
 		resp, err := c.CulturesAdminListCulturesWithResponse(cmd.Context(), &clientsLocalization.CulturesAdminListCulturesParams{
-			Page: new(int32(1)),
+			Page:     new(int32(1)),
 			PageSize: new(int32(10)),
 		})
 
@@ -45,29 +44,12 @@ var listCmd = &cobra.Command{
 			return errors.New("An unknown error occured, status: " + resp.Status())
 		}
 
-		names := []string{"Cultures"}
-		for _, culture := range *resp.JSON200.Items {
-			names = append(names, *culture.Name)
-		}
-
-		width := 0
-		for _, n := range names {
-			width = max(width, utf8.RuneCountInString(n))
-		}
-
-		border := "|" + strings.Repeat("-", width + 2) + "|"
-		fmt.Println(border)
-		fmt.Printf("| %-*s |\n", width, names[0])
-		fmt.Println(border)
-
-		for _, n := range names[1:] {
-			fmt.Printf("| %-*s |\n", width, n)
-		}
-
-		fmt.Println(border)
+		table.Print(cmd.OutOrStdout(), []table.Column[clientsLocalization.ListCulturesResponseCulture]{
+			{Header: "Culture", Value: func(c clientsLocalization.ListCulturesResponseCulture) string { return *c.Name }},
+		}, *resp.JSON200.Items)
 
 		return nil
-    },
+	},
 }
 
 func init() {
