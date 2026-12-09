@@ -49,7 +49,7 @@ var listCmd = &cobra.Command{
 		table.Print(cmd.OutOrStdout(), []table.Column[clientsLocalization.LocalizationResponse]{
 			{Header: "Category", Value: func(c clientsLocalization.LocalizationResponse) string { return *c.Category }},
 			{Header: "Key", Value: func(c clientsLocalization.LocalizationResponse) string { return *c.Key }},
-			{Header: "Value", Value: func(c clientsLocalization.LocalizationResponse) string { return *c.Value }},
+			{Header: "Value", MaxWidth: 50, Value: func(c clientsLocalization.LocalizationResponse) string { return *c.Value }},
 		}, localizations)
 
 		return nil

@@ -8,8 +8,9 @@ import (
 )
 
 type Column[T any] struct {
-	Header string
-	Value  func(T) string
+	Header   string
+	MaxWidth int
+	Value    func(T) string
 }
 
 func Print[T any](writer io.Writer, cols []Column[T], rows []T) {
@@ -17,56 +18,114 @@ func Print[T any](writer io.Writer, cols []Column[T], rows []T) {
 		return
 	}
 
-	texts := [][]string{}
+	texts := make([][][]string, len(rows)+1)
 	widths := []int{}
 
-	for i, col := range cols {
-		texts = append(texts, []string{col.Header})
+	for _, col := range cols {
+		texts[0] = append(texts[0], splitByWidth(col.Header, col.MaxWidth))
+		width := clampWidth(col.Header, col.MaxWidth)
 
-		for _, row := range rows {
-			texts[i] = append(texts[i], col.Value(row))
-		}
+		for i, row := range rows {
+			value := col.Value(row)
+			texts[i+1] = append(texts[i+1], splitByWidth(value, col.MaxWidth))
 
-		width := 0
-		for _, row := range texts[i] {
-			width = max(width, utf8.RuneCountInString(row))
+			rowWidth := clampWidth(value, col.MaxWidth)
+
+			width = max(width, rowWidth)
 		}
 
 		widths = append(widths, width)
 	}
 
-	printBorder(writer, widths)
-	printRow(writer, texts, widths, 0)
-	printBorder(writer, widths)
+	printBorder(writer, widths, "-")
+	printRow(writer, texts[0], widths)
+	printBorder(writer, widths, "-")
 
-	for i := 1; i < len(texts[0]); i++ {
-		printRow(writer, texts, widths, i)
+	wrapped := false
+	for _, row := range texts[1:] {
+		for _, col := range row {
+			wrapped = len(col) > 1
+
+			if wrapped {
+				break
+			}
+		}
+
+		if wrapped {
+			break
+		}
 	}
 
-	printBorder(writer, widths)
+	for i := 1; i < len(texts); i++ {
+		if wrapped && i > 1 {
+			printBorder(writer, widths, ".")
+		}
+
+		printRow(writer, texts[i], widths)
+	}
+
+	printBorder(writer, widths, "-")
 }
 
-func printBorder(writer io.Writer, widths []int) {
+func printBorder(writer io.Writer, widths []int, fill string) {
 	var border strings.Builder
 	border.WriteString("|")
 
 	for _, width := range widths {
-		border.WriteString(strings.Repeat("-", width+2))
+		border.WriteString(strings.Repeat(fill, width+2))
 		border.WriteString("|")
 	}
 
 	fmt.Fprintln(writer, border.String())
 }
 
-func printRow(writer io.Writer, texts [][]string, widths []int, index int) {
-	fmt.Fprint(writer, "|")
-
-	for i, col := range texts {
-		row := col[index]
-		width := widths[i]
-
-		fmt.Fprintf(writer, " %-*s |", width, row)
+func printRow(writer io.Writer, texts [][]string, widths []int) {
+	height := 0
+	for _, col := range texts {
+		height = max(height, len(col))
 	}
 
-	fmt.Fprintln(writer)
+	for line := 0; line < height; line++ {
+		fmt.Fprint(writer, "|")
+
+		for i, col := range texts {
+			text := ""
+			if line < len(col) {
+				text = col[line]
+			}
+
+			fmt.Fprintf(writer, " %-*s |", widths[i], text)
+		}
+
+		fmt.Fprintln(writer)
+	}
+}
+
+func splitByWidth(s string, maxWidth int) []string {
+	if maxWidth <= 0 {
+		return []string{s}
+	}
+
+	r := []rune(s)
+	parts := make([]string, 0, (len(r)+maxWidth-1)/maxWidth)
+
+	for {
+		r = []rune(strings.TrimLeft(string(r), " "))
+		if len(r) <= maxWidth {
+			break
+		}
+
+		parts = append(parts, strings.TrimSpace(string(r[:maxWidth])))
+		r = r[maxWidth:]
+	}
+	return append(parts, string(r))
+}
+
+func clampWidth(s string, maxWidth int) int {
+	w := utf8.RuneCountInString(s)
+	if maxWidth > 0 && w > maxWidth {
+		return maxWidth
+	}
+
+	return w
 }
