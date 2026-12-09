@@ -7,6 +7,7 @@ import (
 // Used for named arguments
 var tenantName string
 var envName string
+var culture string
 
 // tenantCmd represents the base command when called without any subcommands
 var Cmd = &cobra.Command{
